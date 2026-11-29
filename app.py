@@ -226,11 +226,6 @@ if page == "Home":
 
     st.title("Welcome to CancerCare Analytics")
 
-    try:
-        st.image("home_banner.png", use_container_width=True)
-    except Exception:
-        st.warning("Home banner image could not be loaded.")
-
     st.write(
         "Explore breast cancer morphology data "
         "and machine learning model performance."
