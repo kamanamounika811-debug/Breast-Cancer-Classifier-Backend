@@ -463,6 +463,7 @@ elif page == "Confusion Matrix":
     )
 
 
+
 # ===================================
 # 13. PREDICTION DEMO
 # ===================================
@@ -472,8 +473,8 @@ elif page == "Prediction Demo":
     st.title("Prediction Demo")
 
     st.write(
-        "Choose a sample from the held-out test dataset "
-        "to explore the model prediction."
+        "Enter the cell measurement values below "
+        "to predict whether the tumor is Benign or Malignant."
     )
 
     selected_model = st.selectbox(
@@ -481,22 +482,66 @@ elif page == "Prediction Demo":
         ["Logistic Regression", "KNN"]
     )
 
-    test_ids = df.loc[X_test.index, "id"].astype(str)
+    # All 30 WDBC features
+    feature_names = [
+        "mean_radius", "mean_texture", "mean_perimeter",
+        "mean_area", "mean_smoothness", "mean_compactness",
+        "mean_concavity", "mean_concave_points",
+        "mean_symmetry", "mean_fractal_dimension",
+        "radius_error", "texture_error", "perimeter_error",
+        "area_error", "smoothness_error", "compactness_error",
+        "concavity_error", "concave_points_error",
+        "symmetry_error", "fractal_dimension_error",
+        "worst_radius", "worst_texture", "worst_perimeter",
+        "worst_area", "worst_smoothness", "worst_compactness",
+        "worst_concavity", "worst_concave_points",
+        "worst_symmetry", "worst_fractal_dimension"
+    ]
 
-    selected_id = st.selectbox(
-        "Choose Sample ID",
-        test_ids.tolist()
+    st.subheader("Enter Cell Measurement Values")
+
+    st.info(
+        "Enter all 30 numerical feature values. "
+        "Use valid measurements from the WDBC dataset."
     )
 
-    selected_index = test_ids[test_ids == selected_id].index[0]
+    feature_values = {}
 
-    sample = X.loc[[selected_index]]
-    actual = y.loc[selected_index]
+    # Three columns for entering values
+    col1, col2, col3 = st.columns(3)
+
+    for i, feature in enumerate(feature_names):
+
+        if i % 3 == 0:
+            column = col1
+        elif i % 3 == 1:
+            column = col2
+        else:
+            column = col3
+
+        default_value = float(X[feature].median())
+
+        with column:
+            feature_values[feature] = st.number_input(
+                feature.replace("_", " ").title(),
+                min_value=0.0,
+                value=default_value,
+                format="%.6f",
+                key=f"input_{feature}"
+            )
 
     if st.button("Predict Diagnosis", use_container_width=True):
 
+        # Convert entered values into a DataFrame
+        sample = pd.DataFrame(
+            [feature_values],
+            columns=feature_names
+        )
+
+        # Apply feature scaling
         sample_scaled = scaler.transform(sample)
 
+        # Predict using selected model
         if selected_model == "Logistic Regression":
             prediction = log_model.predict(sample_scaled)[0]
         else:
@@ -509,21 +554,14 @@ elif page == "Prediction Demo":
         else:
             st.error("Model Prediction: Malignant")
 
-        actual_label = (
-            "Benign" if actual == "B" else "Malignant"
-        )
-
-        st.write("Actual Dataset Label:", actual_label)
-
-        if prediction == actual:
-            st.info("Prediction matches the dataset label.")
-        else:
-            st.warning("Prediction differs from the dataset label.")
+        st.write("Selected Model:", selected_model)
 
         st.caption(
             "Educational demonstration only. "
             "This result must not be used for medical decisions."
         )
+
+
 
 
 # ===================================
